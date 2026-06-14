@@ -1,0 +1,337 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Class Data Extractor - WhatsApp to Excel</title>
+    <!-- Google Fonts -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="styles.css">
+    <!-- SheetJS (XLSX) CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/xlsx@0.18.5/dist/xlsx.full.min.js"></script>
+</head>
+<body>
+    <div class="app-container">
+        <!-- Sidebar / Navigation -->
+        <aside class="sidebar">
+            <div class="brand">
+                <div class="brand-icon">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                </div>
+                <div class="brand-text">
+                    <h1>ClassFlow</h1>
+                    <span>Data Extractor</span>
+                </div>
+            </div>
+
+            <nav class="nav-menu">
+                <a href="#dashboard" class="nav-item active" id="nav-dash">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="3" width="7" height="9"/><rect x="14" y="3" width="7" height="5"/><rect x="14" y="12" width="7" height="9"/><rect x="3" y="16" width="7" height="5"/></svg>
+                    Dashboard
+                </a>
+                <a href="#api-settings" class="nav-item" id="nav-api">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="3"/><path d="M19.4 15a1.65 1.65 0 0 0 .33 1.82l.06.06a2 2 0 1 1-2.83 2.83l-.06-.06a1.65 1.65 0 0 0-1.82-.33 1.65 1.65 0 0 0-1 1.51V21a2 2 0 0 1-4 0v-.09A1.65 1.65 0 0 0 9 19.4a1.65 1.65 0 0 0-1.82.33l-.06.06a2 2 0 1 1-2.83-2.83l.06-.06a1.65 1.65 0 0 0 .33-1.82 1.65 1.65 0 0 0-1.51-1H3a2 2 0 0 1 0-4h.09A1.65 1.65 0 0 0 4.6 9a1.65 1.65 0 0 0-.33-1.82l-.06-.06a2 2 0 1 1 2.83-2.83l.06.06a1.65 1.65 0 0 0 1.82.33H9a1.65 1.65 0 0 0 1-1.51V3a2 2 0 0 1 4 0v.09a1.65 1.65 0 0 0 1 1.51 1.65 1.65 0 0 0 1.82-.33l.06-.06a2 2 0 1 1 2.83 2.83l-.06.06a1.65 1.65 0 0 0-.33 1.82V9a1.65 1.65 0 0 0 1.51 1H21a2 2 0 0 1 0 4h-.09a1.65 1.65 0 0 0-1.51 1z"/></svg>
+                    AI Settings
+                </a>
+                <a href="#help" class="nav-item" id="nav-help">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><path d="M9.09 9a3 3 0 0 1 5.83 1c0 2-3 3-3 3"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    Guide
+                </a>
+            </nav>
+
+            <div class="sidebar-footer">
+                <button class="btn btn-secondary btn-block" id="btn-demo">
+                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                    Try Demo Data
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Header -->
+            <header class="content-header">
+                <div class="header-title">
+                    <h2>Class Information Assistant</h2>
+                    <p>Process text messages from parents and merge them directly into your class Excel sheet.</p>
+                </div>
+                <div class="header-actions">
+                    <span class="status-indicator idle" id="app-status">Ready</span>
+                </div>
+            </header>
+
+            <!-- Dashboard Tab -->
+            <section id="tab-dashboard" class="tab-content active">
+                <div class="grid-2-col">
+                    <!-- Step 1: Upload & Input Panel -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-num">1</div>
+                            <h3>Input Data Sources</h3>
+                        </div>
+                        <div class="card-body">
+                            <!-- File Upload Area -->
+                            <div class="file-upload-container" id="drop-zone">
+                                <input type="file" id="file-input" accept=".xlsx, .xls, .csv" class="file-input-hidden">
+                                <div class="upload-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                                </div>
+                                <div class="upload-text">
+                                    <p class="primary-text">Drag & drop your class Excel file, or <strong>browse</strong></p>
+                                    <p class="secondary-text">Supports .xlsx, .xls, .csv</p>
+                                </div>
+                                <div class="file-info hidden" id="file-info">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                                    <span class="file-name" id="file-name-text">filename.xlsx</span>
+                                    <button class="btn-remove" id="btn-remove-file">&times;</button>
+                                </div>
+                            </div>
+
+                            <!-- Sheet Select (if multiple sheets exist) -->
+                            <div class="form-group hidden" id="sheet-select-container">
+                                <label for="sheet-select">Select Sheet Name</label>
+                                <select id="sheet-select" class="form-control"></select>
+                            </div>
+
+                            <!-- Text Input Area -->
+                            <div class="form-group margin-top-md">
+                                <div class="flex-row justify-between align-center">
+                                    <label for="text-input">Paste WhatsApp Message(s)</label>
+                                    <span class="text-limit" id="text-length-indicator">0 characters</span>
+                                </div>
+                                <textarea id="text-input" class="form-control text-area" placeholder="Paste the text sent by children/parents here. You can paste messages from multiple children together. Separating each child with a blank line works best!
+
+Example:
+Aarav Sharma
+Roll no: 12
+Mother: Neha Singh
+Blood Group: O+
+Phone: 8770818304
+Address: H.No.1032, F-Block, Delhi
+
+Aniket Singh
+Roll: 802
+Blood Group: AB+
+Father WhatsApp: 9826081726
+..."></textarea>
+                            </div>
+
+                            <!-- Parse Settings -->
+                            <div class="parser-controls">
+                                <div class="radio-group">
+                                    <label class="radio-label">
+                                        <input type="radio" name="parser-type" value="heuristic" checked>
+                                        <span class="radio-custom"></span>
+                                        Smart Heuristics (Local, Free)
+                                    </label>
+                                    <label class="radio-label">
+                                        <input type="radio" name="parser-type" value="ai">
+                                        <span class="radio-custom"></span>
+                                        Gemini AI Parser (Highly Accurate)
+                                    </label>
+                                </div>
+                                <button class="btn btn-primary" id="btn-parse">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+                                    Extract & Match Data
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Step 2: Columns Mapping & Tuning -->
+                    <div class="card">
+                        <div class="card-header">
+                            <div class="card-num">2</div>
+                            <h3>Column Mapping & Schema</h3>
+                        </div>
+                        <div class="card-body">
+                            <p class="help-text">Map the details extracted from the text to the actual column names in your Excel sheet. ClassFlow tries to map them automatically.</p>
+                            
+                            <div class="mapping-list" id="mapping-list-container">
+                                <div class="empty-state-small">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 2v20M17 5H9.5a3.5 3.5 0 0 0 0 7h5a3.5 3.5 0 0 1 0 7H6"/></svg>
+                                    <p>Upload an Excel sheet to view and configure column mapping.</p>
+                                </div>
+                            </div>
+
+                            <div class="info-box margin-top-md">
+                                <div class="info-box-icon">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><line x1="12" y1="16" x2="12" y2="12"/><line x1="12" y1="8" x2="12.01" y2="8"/></svg>
+                                </div>
+                                <div class="info-box-content">
+                                    <h4>Fuzzy Name Matching</h4>
+                                    <p>Names in WhatsApp messages don't need to match Excel exactly. The app uses fuzzy string comparison (Levenshtein distance) to automatically associate variations (e.g., "Aarav S." → "Aarav Singh").</p>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Step 3: Interactive Review Table -->
+                <div class="card margin-top-lg" id="section-preview" style="display: none;">
+                    <div class="card-header flex-row justify-between align-center">
+                        <div class="flex-row align-center">
+                            <div class="card-num">3</div>
+                            <h3>Review Extracted Data & Excel Merging</h3>
+                        </div>
+                        <div class="table-filters flex-row gap-sm align-center">
+                            <input type="text" id="table-search" class="form-control form-control-sm search-input" placeholder="Search by name...">
+                            <select id="table-filter-status" class="form-control form-control-sm">
+                                <option value="all">Show All Students</option>
+                                <option value="updated">Show Updated / Matched Only</option>
+                                <option value="new">Show Unmatched / New Only</option>
+                                <option value="unchanged">Show Unchanged Only</option>
+                            </select>
+                            <button class="btn btn-secondary" id="btn-reset-grid" title="Revert all changes and restore original Excel data" style="padding: 8px 12px; font-size: 13px; height: 34px;">Reset Grid</button>
+                        </div>
+                    </div>
+                    <div class="card-body no-padding">
+                        <div class="table-legend flex-row gap-md padding-md border-bottom">
+                            <span class="legend-item"><span class="badge badge-success">Updated Cell</span> Value has been updated from WhatsApp text.</span>
+                            <span class="legend-item"><span class="badge badge-info">Matched</span> Student matched from the Excel sheet.</span>
+                            <span class="legend-item"><span class="badge badge-warning">Unmatched</span> WhatsApp name could not be found in Excel.</span>
+                        </div>
+                        <div class="table-responsive">
+                            <table class="data-table" id="preview-table">
+                                <thead>
+                                    <!-- Dynamic headers will be injected here -->
+                                </thead>
+                                <tbody>
+                                    <!-- Dynamic rows will be injected here -->
+                                </tbody>
+                            </table>
+                        </div>
+                        
+                        <div class="table-footer padding-md flex-row justify-between align-center border-top">
+                            <div class="statistics-text" id="stats-text">
+                                Showing 0 of 0 students.
+                            </div>
+                            <div class="export-actions">
+                                <button class="btn btn-success" id="btn-export">
+                                    <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                                    Save & Export Excel
+                                </button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Empty state before parsing -->
+                <div class="empty-state margin-top-lg" id="section-empty-preview">
+                    <div class="empty-state-icon">
+                        <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/><polyline points="10 9 9 9 8 9"/></svg>
+                    </div>
+                    <h2>No Excel file or data parsed yet</h2>
+                    <p>Upload your class sheet in Step 1, paste the WhatsApp messages from parents, and click "Extract & Match Data". The merged sheet preview will appear here.</p>
+                </div>
+            </section>
+
+            <!-- Gemini AI Settings Tab -->
+            <section id="tab-api-settings" class="tab-content">
+                <div class="card max-width-md">
+                    <div class="card-header">
+                        <div class="card-num">AI</div>
+                        <h3>Gemini API Configuration</h3>
+                    </div>
+                    <div class="card-body">
+                        <p class="help-text">The Gemini AI parser can extract unstructured, chaotic, or multi-lingual texts sent by parents. To use it, you must provide your Gemini API key. Your key is stored securely inside your browser's local storage and is never uploaded to any third-party servers.</p>
+                        
+                        <div class="form-group margin-top-md">
+                            <label for="api-key">Gemini API Key</label>
+                            <div class="input-password-container">
+                                <input type="password" id="api-key" class="form-control" placeholder="AIzaSy...">
+                                <button class="btn-toggle-password" id="btn-toggle-key" type="button">Show</button>
+                            </div>
+                            <span class="help-subtext">Don't have a key? You can get a free one from the <a href="https://aistudio.google.com/" target="_blank" rel="noopener noreferrer">Google AI Studio</a>.</span>
+                        </div>
+
+                        <div class="form-group">
+                            <label for="api-model">Gemini Model</label>
+                            <select id="api-model" class="form-control">
+                                <option value="gemini-1.5-flash" selected>Gemini 1.5 Flash (Fast & Free)</option>
+                                <option value="gemini-2.0-flash">Gemini 2.0 Flash (Recommended)</option>
+                                <option value="gemini-1.5-pro">Gemini 1.5 Pro (Powerful)</option>
+                            </select>
+                        </div>
+
+                        <div class="api-status-box margin-top-md" id="api-status-box">
+                            <div class="flex-row align-center gap-sm">
+                                <span class="indicator-dot status-inactive" id="api-indicator"></span>
+                                <span class="status-label" id="api-status-text">AI Parser: Inactive (Key not configured)</span>
+                            </div>
+                        </div>
+
+                        <div class="flex-row justify-between margin-top-lg">
+                            <button class="btn btn-secondary" id="btn-test-key">Test Key</button>
+                            <button class="btn btn-primary" id="btn-save-key">Save Settings</button>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Guide Tab -->
+            <section id="tab-help" class="tab-content">
+                <div class="card max-width-lg">
+                    <div class="card-header">
+                        <h3>User Guide & Instructions</h3>
+                    </div>
+                    <div class="card-body">
+                        <div class="help-section">
+                            <h4>How to Use the Class Data Extractor</h4>
+                            <ol class="help-steps">
+                                <li>
+                                    <strong>Upload Excel Sheet</strong>
+                                    <p>Select or drag-and-drop the class template Excel file you want to fill. It should contain columns like student names, roll numbers, father's names, mother's names, and others.</p>
+                                </li>
+                                <li>
+                                    <strong>Paste WhatsApp Text</strong>
+                                    <p>Copy the details sent to you on WhatsApp by parents or children. You can paste them one after the other in the text box. Leave blank lines between each child's details to help the app distinguish them.</p>
+                                </li>
+                                <li>
+                                    <strong>Map Columns</strong>
+                                    <p>Verify that the app has correctly mapped fields from the text (e.g. phone numbers, blood groups) to the headers in your Excel sheet. Adjust the dropdowns if necessary.</p>
+                                </li>
+                                <li>
+                                    <strong>Extract & Match</strong>
+                                    <p>Click "Extract & Match Data". The app parses the text, uses fuzzy name comparison to find the student in your Excel sheet, and prepares the merge.</p>
+                                </li>
+                                <li>
+                                    <strong>Review & Edit</strong>
+                                    <p>Check the interactive preview grid. Cells that will be updated are highlighted in green. You can click any cell to edit it manually. Any unmatched rows (e.g. names spelled differently) can be resolved.</p>
+                                </li>
+                                <li>
+                                    <strong>Download Your File</strong>
+                                    <p>Click "Save & Export Excel" to save the updated sheet back to your computer. The original file layout and formatting are preserved.</p>
+                                </li>
+                            </ol>
+                        </div>
+
+                        <hr class="margin-y-lg">
+
+                        <div class="help-section">
+                            <h4>FAQ</h4>
+                            <div class="faq-item">
+                                <h5>Is my data secure?</h5>
+                                <p>Yes. The app runs completely on your computer in your browser. Excel files are read locally and generated locally. If you use the Heuristics parser, no network requests are made. If you use the Gemini AI parser, only the text you paste is sent directly to Google's Gemini servers to extract fields.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h5>What is Fuzzy Name Matching?</h5>
+                                <p>Parents often write names slightly differently (e.g. "Aniket S" instead of "Aniket Singh"). The app automatically calculates string similarity and aligns details to the closest matching student in your spreadsheet, so you don't have to look them up manually.</p>
+                            </div>
+                            <div class="faq-item">
+                                <h5>How should the WhatsApp text be structured?</h5>
+                                <p>The built-in Heuristics parser works best when names are clearly listed and values have labels (e.g. <code>Father: Rajesh</code> or <code>Roll: 801</code>). If the message is highly conversational or in a different language, we recommend setting up the <strong>Gemini AI Parser</strong> which understands natural language perfectly.</p>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Script File -->
+    <script src="app.js"></script>
+</body>
+</html>
